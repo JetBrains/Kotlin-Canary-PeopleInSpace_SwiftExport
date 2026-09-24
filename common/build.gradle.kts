@@ -11,7 +11,6 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.sqlDelight)
     alias(libs.plugins.kotlin.native.nuget)
-    alias(libs.plugins.koin.compiler)
     alias(libs.plugins.jetbrainsCompose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.skie)
@@ -108,7 +107,6 @@ kotlin {
             implementation(libs.sqldelight.coroutines.extensions)
 
             api(libs.koin.core)
-            api(libs.koin.annotations)
             api(libs.kermit)
         }
 
@@ -202,20 +200,15 @@ nuget {
     }
 }
 
-// Two compiler plugins must stay off the MinGW compilations:
-// - Compose: the Compose compiler refuses to run without the Compose runtime on the classpath,
-//   and Compose has no MinGW artifacts. Nothing in mingwX64Main is composable.
-// - Koin: Kotlin/Native's C adapter generation crashes on the IR the Koin plugin generates
-//   (NullPointerException in CAdapterCodegen.buildCAdapter, via a null klib module origin;
-//   KT-62984). The exported PeopleInSpaceClient owns its own dependencies and does not use Koin.
-// Every other target keeps both.
+// The Compose compiler plugin must stay off the MinGW compilations: it refuses to run without the
+// Compose runtime on the classpath, and Compose has no MinGW artifacts. Nothing in mingwX64Main is
+// composable. Every other target keeps it.
 configurations
     .matching { configuration ->
         configuration.name.startsWith("kotlinCompilerPluginClasspath") &&
             configuration.name.contains("MingwX64")
     }
     .configureEach {
-        exclude(group = "io.insert-koin")
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-compose-compiler-plugin-embeddable")
     }
 
