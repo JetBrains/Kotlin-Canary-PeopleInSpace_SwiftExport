@@ -20,7 +20,7 @@ struct ContentView: View {
 struct PeopleListScreen: View {
     @State var viewModel = di.personListViewModel()
 
-    @State private var path: [Assignment] = []
+    @State private var path: [remote.Assignment] = []
     
     var body: some View {
         NavigationStack(path: $path) {
@@ -30,7 +30,7 @@ struct PeopleListScreen: View {
                     .edgesIgnoringSafeArea(.all)
                 
                 Observing(viewModel.uiState) { playerListUIState in
-                    switch playerListUIState.asCase {
+                    switch playerListUIState.sealedType() {
                     case .loading:
                         VStack(spacing: 16) {
                             ProgressView()
@@ -39,12 +39,12 @@ struct PeopleListScreen: View {
                                 .font(.headline)
                                 .foregroundColor(.secondary)
                         }
-                    case .error(let message):
+                    case .error(let error):
                         VStack(spacing: 16) {
                             Image(systemName: "exclamationmark.triangle")
                                 .font(.largeTitle)
                                 .foregroundColor(.orange)
-                            Text("Error: \(message)")
+                            Text("Error: \(error.value.message)")
                                 .font(.headline)
                                 .foregroundColor(.primary)
                                 .multilineTextAlignment(.center)
@@ -61,10 +61,10 @@ struct PeopleListScreen: View {
                             }
                         }
                         .padding()
-                    case .success(let people):
+                    case .success(let success):
                         ScrollView {
                             LazyVStack(spacing: 12) {
-                                ForEach(people, id: \.name) { person in
+                                ForEach(success.value.result, id: \.name) { person in
                                     NavigationLink(value: person) {
                                         PersonView(person: person)
                                             .padding(.horizontal)
@@ -83,7 +83,7 @@ struct PeopleListScreen: View {
                     }
                 }
             }
-            .navigationDestination(for: Assignment.self) { person in
+            .navigationDestination(for: remote.Assignment.self) { person in
                 PersonDetailsScreen(person: person)
             }
             .navigationBarTitle(Text("People In Space"))
@@ -103,7 +103,7 @@ struct PeopleListScreen: View {
 }
 
 struct PersonView: View {
-    let person: Assignment
+    let person: remote.Assignment
 
     var body: some View {
         HStack(spacing: 16) {
@@ -163,7 +163,7 @@ struct PersonView: View {
 
 
 struct PersonDetailsScreen: View {
-    let person: Assignment
+    let person: remote.Assignment
 
     var body: some View {
         // Compose share text once for use in toolbar
