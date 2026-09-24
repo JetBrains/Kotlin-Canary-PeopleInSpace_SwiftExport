@@ -3,6 +3,16 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
+// kotlin-native-nuget pulls in KSP 2.3.10, which calls KotlinNativeCompile.getKonanHome() —
+// removed in Kotlin 2.5.0 dev builds. KSP 2.3.12 no longer uses it.
+buildscript {
+    configurations.classpath {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "com.google.devtools.ksp") useVersion("2.3.12")
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
@@ -28,7 +38,7 @@ allprojects {
     configurations.all {
         resolutionStrategy {
             val kotlin_version: String? by project
-            val defaultKotlinVersion = kotlin_version ?: "2.4.10"
+            val defaultKotlinVersion = kotlin_version ?: "2.5.0-dev-8640"
             force("org.jetbrains.kotlin:kotlin-test:$defaultKotlinVersion")
             force("org.jetbrains.kotlin:kotlin-test-common:$defaultKotlinVersion")
             force("org.jetbrains.kotlin:kotlin-test-annotations-common:$defaultKotlinVersion")

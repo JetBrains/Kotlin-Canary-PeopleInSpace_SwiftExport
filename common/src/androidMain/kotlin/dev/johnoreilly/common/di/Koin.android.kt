@@ -7,10 +7,14 @@ import dev.johnoreilly.peopleinspace.db.PeopleInSpaceDatabase
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.android.Android
 import org.koin.dsl.module
+import org.koin.dsl.KoinAppDeclaration
+
+fun initKoin(enableNetworkLogs: Boolean = false, appDeclaration: KoinAppDeclaration? = null) =
+    initKoinInternal(enableNetworkLogs, appDeclaration)
 
 actual class ContextWrapper(val context: Context)
 
-actual val nativeModule = module {
+internal actual val nativeModule = module {
     single { ContextWrapper(get()) }
     single<HttpClientEngine> { Android.create() }
     single {

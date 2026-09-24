@@ -4,7 +4,6 @@ import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import kotlinx.serialization.Serializable
-import org.koin.core.component.KoinComponent
 
 @Serializable
 data class AstroResult(val message: String, val number: Int, val people: List<Assignment>)
@@ -21,7 +20,7 @@ data class Assignment(
 @Serializable
 data class IssPosition(val latitude: Double, val longitude: Double)
 
-class PeopleInSpaceApi(private val client: HttpClient) : KoinComponent {
+class PeopleInSpaceApi(private val client: HttpClient) {
     var baseUrl = "https://people-in-space-proxy.ew.r.appspot.com"
     var baseIssPositionUrl = "https://api.wheretheiss.at"
 

@@ -6,10 +6,14 @@ import dev.johnoreilly.peopleinspace.db.PeopleInSpaceDatabase.Companion.invoke
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.js.Js
 import org.koin.dsl.module
+import org.koin.dsl.KoinAppDeclaration
+
+fun initKoin(enableNetworkLogs: Boolean = false, appDeclaration: KoinAppDeclaration? = null) =
+    initKoinInternal(enableNetworkLogs, appDeclaration)
 
 actual class ContextWrapper
 
-actual val nativeModule = module {
+internal actual val nativeModule = module {
     single { ContextWrapper() }
     single<HttpClientEngine> { Js.create() }
     single {

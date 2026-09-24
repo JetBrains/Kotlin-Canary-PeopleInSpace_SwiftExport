@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType.DEBUG
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType.RELEASE
+import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -20,14 +21,8 @@ plugins {
 kotlin {
     jvmToolchain(17)
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach {
-        it.binaries.framework {
-            baseName = "common"
-        }
-    }
+    iosArm64()
+    iosSimulatorArm64()
 
     mingwX64 {
         binaries {
@@ -56,6 +51,12 @@ kotlin {
                 outputFileName = "peopleinspaceShared.js"
             }
         }
+    }
+
+    @OptIn(ExperimentalSwiftExportDsl::class)
+    swiftExport {
+        moduleName = "common"
+        flattenPackage = "dev.johnoreilly.common"
     }
 
     applyDefaultHierarchyTemplate {
@@ -177,6 +178,7 @@ kotlin.sourceSets.all {
 }
 
 skie {
+    isEnabled = false
     features {
         enableSwiftUIObservingPreview = true
     }

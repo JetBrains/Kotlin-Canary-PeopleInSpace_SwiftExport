@@ -19,14 +19,13 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 
-fun initKoin(enableNetworkLogs: Boolean = false, appDeclaration: KoinAppDeclaration? = null) =
+// Internal: returns Koin's KoinApplication, which must not reach the Swift-exported API.
+// Public Koin-typed wrappers live in the non-iOS source sets; iOS gets a Unit-returning initKoin().
+internal fun initKoinInternal(enableNetworkLogs: Boolean = false, appDeclaration: KoinAppDeclaration? = null) =
     startKoin {
         appDeclaration?.invoke(this)
         modules(commonModule, nativeModule)
     }
-
-// called by iOS etc
-fun initKoin() = initKoin(enableNetworkLogs = false)
 
 // helpers for iOS/Swift clients to resolve view models from Koin
 // (composition-root service location so view models can use constructor injection)
@@ -36,7 +35,8 @@ fun issPositionViewModel(): ISSPositionViewModel = KoinPlatform.getKoin().get()
 // Plain Koin DSL modules rather than the Koin compiler plugin: the plugin generates a public
 // `module()` extension per @Module class, and Swift Export renders each of those as an identical
 // unavailable stub, so the generated Swift fails with "invalid redeclaration of 'module'".
-val commonModule = module {
+// The modules are `internal` so that Koin's Module type stays out of the Swift-exported API.
+internal val commonModule = module {
     single { Json { isLenient = true; ignoreUnknownKeys = true } }
     single { createHttpClient(get(), get(), true) }
     single { CoroutineScope(Dispatchers.Default + SupervisorJob()) }
@@ -51,4 +51,4 @@ val commonModule = module {
 
 expect class ContextWrapper
 
-expect val nativeModule: Module
+internal expect val nativeModule: Module

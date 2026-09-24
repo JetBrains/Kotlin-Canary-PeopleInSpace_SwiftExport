@@ -18,7 +18,7 @@ struct ContentView: View {
 }
 
 struct PeopleListScreen: View {
-    @State var viewModel = KoinKt.personListViewModel()
+    @State var viewModel = di.personListViewModel()
 
     @State private var path: [Assignment] = []
     
@@ -30,7 +30,7 @@ struct PeopleListScreen: View {
                     .edgesIgnoringSafeArea(.all)
                 
                 Observing(viewModel.uiState) { playerListUIState in
-                    switch onEnum(of: playerListUIState) {
+                    switch playerListUIState.asCase {
                     case .loading:
                         VStack(spacing: 16) {
                             ProgressView()
@@ -39,19 +39,19 @@ struct PeopleListScreen: View {
                                 .font(.headline)
                                 .foregroundColor(.secondary)
                         }
-                    case .error(let error):
+                    case .error(let message):
                         VStack(spacing: 16) {
                             Image(systemName: "exclamationmark.triangle")
                                 .font(.largeTitle)
                                 .foregroundColor(.orange)
-                            Text("Error: \(error)")
+                            Text("Error: \(message)")
                                 .font(.headline)
                                 .foregroundColor(.primary)
                                 .multilineTextAlignment(.center)
                             
                             Button(action: {
                                 // Refresh action
-                                viewModel = KoinKt.personListViewModel()
+                                viewModel = di.personListViewModel()
                             }) {
                                 Label("Try Again", systemImage: "arrow.clockwise")
                                     .padding()
@@ -61,10 +61,10 @@ struct PeopleListScreen: View {
                             }
                         }
                         .padding()
-                    case .success(let success):
+                    case .success(let people):
                         ScrollView {
                             LazyVStack(spacing: 12) {
-                                ForEach(success.result, id: \.name) { person in
+                                ForEach(people, id: \.name) { person in
                                     NavigationLink(value: person) {
                                         PersonView(person: person)
                                             .padding(.horizontal)
@@ -92,7 +92,7 @@ struct PeopleListScreen: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {
                         // Refresh action
-                        viewModel = KoinKt.personListViewModel()
+                        viewModel = di.personListViewModel()
                     }) {
                         Image(systemName: "arrow.clockwise")
                     }
